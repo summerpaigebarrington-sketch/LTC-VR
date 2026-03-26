@@ -20,7 +20,7 @@ router.post("/simulation-runs", async (req, res) => {
     const body = CreateSimulationRunBody.parse(req.body);
 
     const [scenario] = await db
-      .select({ id: scenariosTable.id })
+      .select({ id: scenariosTable.id, title: scenariosTable.title })
       .from(scenariosTable)
       .where(eq(scenariosTable.id, body.scenarioId));
 
@@ -38,23 +38,18 @@ router.post("/simulation-runs", async (req, res) => {
       })
       .returning();
 
-    const scenarioRow = await db
-      .select({ title: scenariosTable.title })
-      .from(scenariosTable)
-      .where(eq(scenariosTable.id, body.scenarioId));
-
     const result = GetSimulationRunResponse.parse({
       id: run.id,
       scenarioId: run.scenarioId,
-      scenarioTitle: scenarioRow[0]?.title ?? "",
+      scenarioTitle: scenario.title,
       userName: run.userName,
       status: run.status,
-      score: run.score,
-      durationSeconds: run.durationSeconds,
-      stepsCompleted: run.stepsCompleted,
-      stepsTotal: run.stepsTotal,
-      startedAt: run.startedAt.toISOString(),
-      completedAt: run.completedAt?.toISOString() ?? null,
+      score: run.score ?? null,
+      durationSeconds: run.durationSeconds ?? null,
+      stepsCompleted: run.stepsCompleted ?? null,
+      stepsTotal: run.stepsTotal ?? null,
+      startedAt: run.startedAt,
+      completedAt: run.completedAt ?? null,
     });
 
     res.status(201).json(result);
@@ -105,12 +100,12 @@ router.get("/simulation-runs/:id", async (req, res) => {
       scenarioTitle: row.scenarioTitle,
       userName: row.userName,
       status: row.status,
-      score: row.score,
-      durationSeconds: row.durationSeconds,
-      stepsCompleted: row.stepsCompleted,
-      stepsTotal: row.stepsTotal,
-      startedAt: row.startedAt.toISOString(),
-      completedAt: row.completedAt?.toISOString() ?? null,
+      score: row.score ?? null,
+      durationSeconds: row.durationSeconds ?? null,
+      stepsCompleted: row.stepsCompleted ?? null,
+      stepsTotal: row.stepsTotal ?? null,
+      startedAt: row.startedAt,
+      completedAt: row.completedAt ?? null,
     });
 
     res.json(result);
@@ -130,16 +125,27 @@ router.post("/simulation-runs/:id/complete", async (req, res) => {
 
     const body = CompleteSimulationRunBody.parse(req.body);
 
-    const [existing] = await db
-      .select({ id: simulationRunsTable.id })
+    const existing = await db
+      .select({
+        id: simulationRunsTable.id,
+        scenarioId: simulationRunsTable.scenarioId,
+        scenarioTitle: scenariosTable.title,
+        userName: simulationRunsTable.userName,
+        startedAt: simulationRunsTable.startedAt,
+      })
       .from(simulationRunsTable)
+      .innerJoin(
+        scenariosTable,
+        eq(simulationRunsTable.scenarioId, scenariosTable.id)
+      )
       .where(eq(simulationRunsTable.id, id));
 
-    if (!existing) {
+    if (existing.length === 0) {
       res.status(404).json({ error: "Simulation run not found" });
       return;
     }
 
+    const now = new Date();
     const [updated] = await db
       .update(simulationRunsTable)
       .set({
@@ -148,28 +154,23 @@ router.post("/simulation-runs/:id/complete", async (req, res) => {
         durationSeconds: body.durationSeconds,
         stepsCompleted: body.stepsCompleted,
         stepsTotal: body.stepsTotal,
-        completedAt: new Date(),
+        completedAt: now,
       })
       .where(eq(simulationRunsTable.id, id))
       .returning();
 
-    const scenarioRow = await db
-      .select({ title: scenariosTable.title })
-      .from(scenariosTable)
-      .where(eq(scenariosTable.id, updated.scenarioId));
-
     const result = GetSimulationRunResponse.parse({
       id: updated.id,
       scenarioId: updated.scenarioId,
-      scenarioTitle: scenarioRow[0]?.title ?? "",
+      scenarioTitle: existing[0].scenarioTitle,
       userName: updated.userName,
       status: updated.status,
-      score: updated.score,
-      durationSeconds: updated.durationSeconds,
-      stepsCompleted: updated.stepsCompleted,
-      stepsTotal: updated.stepsTotal,
-      startedAt: updated.startedAt.toISOString(),
-      completedAt: updated.completedAt?.toISOString() ?? null,
+      score: updated.score ?? null,
+      durationSeconds: updated.durationSeconds ?? null,
+      stepsCompleted: updated.stepsCompleted ?? null,
+      stepsTotal: updated.stepsTotal ?? null,
+      startedAt: updated.startedAt,
+      completedAt: updated.completedAt ?? null,
     });
 
     res.json(result);
@@ -215,7 +216,7 @@ router.post("/simulation-runs/:id/steps", async (req, res) => {
       stepNumber: step.stepNumber,
       completed: step.completed,
       timeTakenSeconds: step.timeTakenSeconds,
-      recordedAt: step.recordedAt.toISOString(),
+      recordedAt: step.recordedAt,
     });
   } catch (err) {
     req.log.error({ err }, "Failed to record step completion");
@@ -256,12 +257,12 @@ router.get("/history", async (req, res) => {
       scenarioTitle: row.scenarioTitle,
       userName: row.userName,
       status: row.status,
-      score: row.score,
-      durationSeconds: row.durationSeconds,
-      stepsCompleted: row.stepsCompleted,
-      stepsTotal: row.stepsTotal,
-      startedAt: row.startedAt.toISOString(),
-      completedAt: row.completedAt?.toISOString() ?? null,
+      score: row.score ?? null,
+      durationSeconds: row.durationSeconds ?? null,
+      stepsCompleted: row.stepsCompleted ?? null,
+      stepsTotal: row.stepsTotal ?? null,
+      startedAt: row.startedAt,
+      completedAt: row.completedAt ?? null,
     }));
 
     res.json(result);

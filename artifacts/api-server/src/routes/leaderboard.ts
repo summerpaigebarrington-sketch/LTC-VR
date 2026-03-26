@@ -13,7 +13,7 @@ router.get("/leaderboard", async (req, res) => {
       ? Number(req.query.scenarioId)
       : undefined;
 
-    let query = db
+    const rows = await db
       .select({
         userName: simulationRunsTable.userName,
         scenarioId: simulationRunsTable.scenarioId,
@@ -34,16 +34,16 @@ router.get("/leaderboard", async (req, res) => {
         desc(simulationRunsTable.score),
         asc(simulationRunsTable.durationSeconds)
       )
-      .limit(limit);
-
-    const rows = await query;
+      .limit(limit * 3);
 
     const filteredRows =
       scenarioId !== undefined
         ? rows.filter((r) => r.scenarioId === scenarioId)
         : rows;
 
-    const result = filteredRows.map((row, index) => ({
+    const topRows = filteredRows.slice(0, limit);
+
+    const result = topRows.map((row, index) => ({
       rank: index + 1,
       userName: row.userName,
       scenarioId: row.scenarioId,
@@ -52,7 +52,7 @@ router.get("/leaderboard", async (req, res) => {
       durationSeconds: row.durationSeconds ?? 0,
       stepsCompleted: row.stepsCompleted ?? 0,
       stepsTotal: row.stepsTotal ?? 0,
-      completedAt: row.completedAt?.toISOString() ?? new Date().toISOString(),
+      completedAt: row.completedAt ?? new Date(),
     }));
 
     const data = GetLeaderboardResponse.parse(result);
