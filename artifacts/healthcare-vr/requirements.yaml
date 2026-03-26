@@ -1,0 +1,21 @@
+packages:
+  "three": "Core 3D library"
+  "@react-three/fiber": "React renderer for Three.js"
+  "@react-three/drei": "Useful helpers for React Three Fiber"
+  "@react-three/xr": "WebXR support for React Three Fiber"
+  "framer-motion": "UI animations and page transitions"
+  "date-fns": "Date formatting for history and leaderboard"
+  "clsx": "Class name utility"
+  "tailwind-merge": "Tailwind class merging utility"
+
+images:
+  - path: "artifacts/healthcare-vr/public/images/medical-bg.png"
+    description: "Dark, moody, abstract medical technology background with deep slate navy blues, glowing cyan data lines, and subtle depth of field."
+    aspect_ratio: "16:9"
+  - path: "artifacts/healthcare-vr/public/images/avatar.png"
+    description: "High quality abstract 3D stylized clinical avatar icon with a glowing teal rim."
+    aspect_ratio: "1:1"
+
+notes:
+  - "Using @workspace/api-client-react for all API interactions."
+  - "Simulation view heavily uses @react-three/fiber and @react-three/drei."

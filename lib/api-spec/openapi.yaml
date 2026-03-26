@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Healthcare VR App API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: scenarios
+    description: Clinical simulation scenarios
+  - name: simulation-runs
+    description: Simulation run sessions
+  - name: leaderboard
+    description: Leaderboard and history
 paths:
   /healthz:
     get:
@@ -24,6 +30,209 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /scenarios:
+    get:
+      operationId: listScenarios
+      tags: [scenarios]
+      summary: List all clinical scenarios
+      description: Returns all available clinical simulation scenarios
+      responses:
+        "200":
+          description: List of scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scenario"
+
+  /scenarios/{id}:
+    get:
+      operationId: getScenario
+      tags: [scenarios]
+      summary: Get a scenario by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Scenario detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioDetail"
+        "404":
+          description: Scenario not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /simulation-runs:
+    post:
+      operationId: createSimulationRun
+      tags: [simulation-runs]
+      summary: Start a new simulation run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSimulationRunBody"
+      responses:
+        "201":
+          description: Simulation run created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRun"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /simulation-runs/{id}:
+    get:
+      operationId: getSimulationRun
+      tags: [simulation-runs]
+      summary: Get a simulation run by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Simulation run detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRun"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /simulation-runs/{id}/complete:
+    post:
+      operationId: completeSimulationRun
+      tags: [simulation-runs]
+      summary: Complete a simulation run with final results
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteSimulationRunBody"
+      responses:
+        "200":
+          description: Simulation run completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRun"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /simulation-runs/{id}/steps:
+    post:
+      operationId: recordStepCompletion
+      tags: [simulation-runs]
+      summary: Record a step completion within a simulation run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordStepBody"
+      responses:
+        "201":
+          description: Step recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StepCompletion"
+        "404":
+          description: Run not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Get top scores across all scenarios
+      parameters:
+        - name: scenarioId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /history:
+    get:
+      operationId: getHistory
+      tags: [leaderboard]
+      summary: Get recent simulation run history
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: History of simulation runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SimulationRun"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +243,220 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Scenario:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        durationMinutes:
+          type: integer
+        stepCount:
+          type: integer
+        thumbnailUrl:
+          type: string
+          nullable: true
+      required:
+        - id
+        - title
+        - description
+        - category
+        - difficulty
+        - durationMinutes
+        - stepCount
+
+    ScenarioStep:
+      type: object
+      properties:
+        id:
+          type: integer
+        stepNumber:
+          type: integer
+        title:
+          type: string
+        instruction:
+          type: string
+        objectId:
+          type: string
+          description: ID of the 3D object to interact with
+          nullable: true
+        actionType:
+          type: string
+          description: Type of interaction required
+          nullable: true
+        pointValue:
+          type: integer
+      required:
+        - id
+        - stepNumber
+        - title
+        - instruction
+        - pointValue
+
+    ScenarioDetail:
+      allOf:
+        - $ref: "#/components/schemas/Scenario"
+        - type: object
+          properties:
+            steps:
+              type: array
+              items:
+                $ref: "#/components/schemas/ScenarioStep"
+          required:
+            - steps
+
+    CreateSimulationRunBody:
+      type: object
+      properties:
+        scenarioId:
+          type: integer
+        userName:
+          type: string
+      required:
+        - scenarioId
+        - userName
+
+    CompleteSimulationRunBody:
+      type: object
+      properties:
+        score:
+          type: integer
+        durationSeconds:
+          type: integer
+        stepsCompleted:
+          type: integer
+        stepsTotal:
+          type: integer
+      required:
+        - score
+        - durationSeconds
+        - stepsCompleted
+        - stepsTotal
+
+    RecordStepBody:
+      type: object
+      properties:
+        stepNumber:
+          type: integer
+        completed:
+          type: boolean
+        timeTakenSeconds:
+          type: integer
+      required:
+        - stepNumber
+        - completed
+        - timeTakenSeconds
+
+    SimulationRun:
+      type: object
+      properties:
+        id:
+          type: integer
+        scenarioId:
+          type: integer
+        scenarioTitle:
+          type: string
+        userName:
+          type: string
+        status:
+          type: string
+          enum: [in_progress, completed, abandoned]
+        score:
+          type: integer
+          nullable: true
+        durationSeconds:
+          type: integer
+          nullable: true
+        stepsCompleted:
+          type: integer
+          nullable: true
+        stepsTotal:
+          type: integer
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - scenarioId
+        - scenarioTitle
+        - userName
+        - status
+        - startedAt
+
+    StepCompletion:
+      type: object
+      properties:
+        id:
+          type: integer
+        simulationRunId:
+          type: integer
+        stepNumber:
+          type: integer
+        completed:
+          type: boolean
+        timeTakenSeconds:
+          type: integer
+        recordedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - simulationRunId
+        - stepNumber
+        - completed
+        - timeTakenSeconds
+        - recordedAt
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userName:
+          type: string
+        scenarioId:
+          type: integer
+        scenarioTitle:
+          type: string
+        score:
+          type: integer
+        durationSeconds:
+          type: integer
+        stepsCompleted:
+          type: integer
+        stepsTotal:
+          type: integer
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - rank
+        - userName
+        - scenarioId
+        - scenarioTitle
+        - score
+        - durationSeconds
+        - stepsCompleted
+        - stepsTotal
+        - completedAt

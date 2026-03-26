@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Healthcare VR Simulations"
+version = "1.0.0"
+id = "artifacts/healthcare-vr"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18407
+
+[services.development]
+run = "pnpm --filter @workspace/healthcare-vr run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/healthcare-vr", "run", "build" ]
+publicDir = "artifacts/healthcare-vr/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18407"
+BASE_PATH = "/"
