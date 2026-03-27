@@ -66,6 +66,14 @@ export const GetScenarioResponse = zod
             .nullish()
             .describe("Type of interaction required"),
           pointValue: zod.number(),
+          choices: zod.array(
+            zod.object({
+              text: zod.string(),
+              isCorrect: zod.boolean(),
+            }),
+          ),
+          feedbackCorrect: zod.string().nullish(),
+          feedbackIncorrect: zod.string().nullish(),
         }),
       ),
     }),

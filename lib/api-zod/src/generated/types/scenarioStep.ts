@@ -5,6 +5,7 @@
  * Healthcare VR App API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { StepChoice } from "./stepChoice";
 
 export interface ScenarioStep {
   id: number;
@@ -16,4 +17,7 @@ export interface ScenarioStep {
   /** Type of interaction required */
   actionType?: string | null;
   pointValue: number;
+  choices: StepChoice[];
+  feedbackCorrect?: string | null;
+  feedbackIncorrect?: string | null;
 }

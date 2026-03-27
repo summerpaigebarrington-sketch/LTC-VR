@@ -9,6 +9,7 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
+    "customConditions": [],
     "types": ["node", "vite/client"],
     "paths": {
       "@/*": ["./src/*"]

@@ -67,6 +67,9 @@ router.get("/scenarios/:id", async (req, res) => {
         objectId: s.objectId,
         actionType: s.actionType,
         pointValue: s.pointValue,
+        choices: s.choices ?? [],
+        feedbackCorrect: s.feedbackCorrect ?? null,
+        feedbackIncorrect: s.feedbackIncorrect ?? null,
       })),
     });
 

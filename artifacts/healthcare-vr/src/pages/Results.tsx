@@ -11,7 +11,7 @@ export default function Results() {
   
   const { data: run, isLoading: isLoadingRun } = useGetSimulationRun(runId);
   const { data: scenario } = useGetScenario(run?.scenarioId ?? 0, {
-    query: { enabled: !!run?.scenarioId }
+    query: { enabled: !!run?.scenarioId } as any
   });
 
   if (isLoadingRun) return <div className="h-screen bg-background" />;

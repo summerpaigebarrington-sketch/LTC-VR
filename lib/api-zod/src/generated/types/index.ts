@@ -20,4 +20,5 @@ export * from "./scenarioDifficulty";
 export * from "./scenarioStep";
 export * from "./simulationRun";
 export * from "./simulationRunStatus";
+export * from "./stepChoice";
 export * from "./stepCompletion";

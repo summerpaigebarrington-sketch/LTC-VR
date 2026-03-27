@@ -41,17 +41,26 @@ artifacts-monorepo/
 
 ## App Features
 
-- **Dashboard** — Lists 5 seeded clinical simulation scenarios (CPR, IV Insertion, Vital Signs, Surgical Scrub, Airway Management) with category, difficulty, duration
+- **Dashboard** — Lists 5 LTC / Code White de-escalation scenarios with category, difficulty, duration
 - **Pre-simulation Setup** — User enters their name and sees scenario objectives before starting
-- **3D Simulation** — React Three Fiber canvas with interactive 3D scenes (CPR/IV/Vitals have dedicated 3D environments), pulsing interactive hotspots, step-by-step guidance panel, live timer
+- **3D Simulation with Multiple-Choice Mechanic** — React Three Fiber canvas showing a 3D LTC care environment. Each step presents a multiple-choice question (4 options). Correct answer → advance to next step with green feedback. Wrong answer → resident escalates (levels 0–3: calm → mildly agitated → highly agitated → Code White), red vignette flash, wrong option disabled for retry. Score penalizes wrong answers and slow completion.
+- **Visual Escalation** — The 3D resident figure changes color/glow and sway animation speed based on escalation level. At level 3, emergency red lighting activates. Objects in the scene (e.g., thrown food tray) change state at high escalation.
 - **WebXR Support** — "Enter VR" button appears on browsers supporting WebXR immersive-vr sessions
 - **Results Screen** — Score, time, steps completed, grade, and feedback after simulation
 - **Leaderboard & History** — Top scores and recent run history from the database
 
+## Scenarios (LTC / Code White De-escalation)
+
+1. **Code White: Personal Care Refusal** (Beginner, 10 min) — Morning care refusal in care room
+2. **Code White: Sundowning & Exit-Seeking** (Intermediate, 12 min) — Hallway wandering at end of day
+3. **Code White: Meal Refusal & Agitation** (Intermediate, 10 min) — Dining room throwing objects
+4. **Recognizing Code White Triggers** (Beginner, 8 min) — Proactive prevention in care room
+5. **Post-Code White: Debrief & Documentation** (Beginner, 8 min) — After-incident procedures
+
 ## Database Schema
 
 - `scenarios` — Scenario definitions (title, description, category, difficulty, duration_minutes, step_count)
-- `scenario_steps` — Steps per scenario (step_number, title, instruction, object_id for 3D interaction, point_value)
+- `scenario_steps` — Steps per scenario (step_number, title, instruction, object_id, point_value, **choices** JSONB array of `{text, isCorrect}`, **feedbackCorrect**, **feedbackIncorrect**)
 - `simulation_runs` — Each run attempt by a user (status, score, duration, steps_completed)
 - `step_completions` — Individual step records within a run
 

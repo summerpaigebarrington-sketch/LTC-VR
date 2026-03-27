@@ -1,7 +1,14 @@
-import { pgTable, text, serial, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { scenariosTable } from "./scenarios";
+
+export const choiceSchema = z.object({
+  text: z.string(),
+  isCorrect: z.boolean(),
+});
+
+export type Choice = z.infer<typeof choiceSchema>;
 
 export const scenarioStepsTable = pgTable("scenario_steps", {
   id: serial("id").primaryKey(),
@@ -15,6 +22,9 @@ export const scenarioStepsTable = pgTable("scenario_steps", {
   actionType: text("action_type"),
   pointValue: integer("point_value").notNull().default(10),
   isOptional: boolean("is_optional").notNull().default(false),
+  choices: jsonb("choices").$type<Choice[]>().default([]),
+  feedbackCorrect: text("feedback_correct"),
+  feedbackIncorrect: text("feedback_incorrect"),
 });
 
 export const insertScenarioStepSchema = createInsertSchema(

@@ -33,6 +33,11 @@ export interface Scenario {
   thumbnailUrl?: string | null;
 }
 
+export interface StepChoice {
+  text: string;
+  isCorrect: boolean;
+}
+
 export interface ScenarioStep {
   id: number;
   stepNumber: number;
@@ -43,6 +48,9 @@ export interface ScenarioStep {
   /** Type of interaction required */
   actionType?: string | null;
   pointValue: number;
+  choices: StepChoice[];
+  feedbackCorrect?: string | null;
+  feedbackIncorrect?: string | null;
 }
 
 export type ScenarioDetail = Scenario & {

@@ -281,6 +281,17 @@ components:
         - durationMinutes
         - stepCount
 
+    StepChoice:
+      type: object
+      properties:
+        text:
+          type: string
+        isCorrect:
+          type: boolean
+      required:
+        - text
+        - isCorrect
+
     ScenarioStep:
       type: object
       properties:
@@ -302,12 +313,23 @@ components:
           nullable: true
         pointValue:
           type: integer
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/StepChoice"
+        feedbackCorrect:
+          type: string
+          nullable: true
+        feedbackIncorrect:
+          type: string
+          nullable: true
       required:
         - id
         - stepNumber
         - title
         - instruction
         - pointValue
+        - choices
 
     ScenarioDetail:
       allOf:
